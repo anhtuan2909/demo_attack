@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minh Họa Tấn Công Mạng vào Hệ Thống CNTT của SME</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #f1f5f9; /* A cooler gray background */
+        }
+        .icon-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: absolute;
+            z-index: 20;
+            cursor: pointer;
+        }
+        .icon-box {
+            border: 1px solid #e2e8f0;
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease;
+            min-width: 120px;
+            min-height: 100px;
+        }
+        .icon-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .icon-box.compromised {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .icon-box i { font-size: 2rem; margin-bottom: 0.5rem; }
+        .label { font-weight: 600; font-size: 0.8rem; margin-top: 0.5rem; color: #4a5568; }
+        .sub-label { font-size: 0.7rem; color: #718096; }
+        .warning-icon { position: absolute; top: -10px; right: -10px; color: #f59e0b; font-size: 1.5rem; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        .ransomware-icon { position: absolute; color: #ef4444; font-size: 1.5rem; background-color: white; border-radius: 50%; padding: 4px; }
+        .attack-line {
+            stroke: #ef4444;
+            stroke-width: 3px;
+            fill: none;
+            stroke-dasharray: 8 4;
+            animation: dash 1s linear infinite;
+            z-index: 10;
+            marker-end: url(#arrowhead);
+        }
+        @keyframes dash { to { stroke-dashoffset: -12; } }
+        .info-panel { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: rgba(17, 24, 39, 0.95); color: white; padding: 1rem 1.5rem; border-radius: 0.75rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; z-index: 50; max-width: 90vw; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+        .tooltip { position: absolute; background-color: rgba(0, 0, 0, 0.9); color: white; padding: 0.5rem; border-radius: 0.5rem; font-size: 0.75rem; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; max-width: 200px; }
+        .simulation-controls { position: fixed; top: 20px; right: 20px; background-color: white; padding: 1rem; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); z-index: 50; }
+        .btn { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; border: none; margin: 0.25rem; }
+        .btn-primary { background-color: #3b82f6; color: white; }
+        .btn-primary:hover { background-color: #2563eb; }
+        .btn-danger { background-color: #ef4444; color: white; }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-success { background-color: #10b981; color: white; }
+        .btn-success:hover { background-color: #059669; }
+    </style>
+</head>
+<body class="bg-slate-100 text-gray-800 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Minh Họa Tấn Công Mạng vào Hệ Thống CNTT của SME</h1>
+        <p class="text-lg text-gray-600 mb-6">Mô phỏng các vector tấn công phổ biến và tác động đến doanh nghiệp vừa và nhỏ</p>
+    </div>
+
+    <!-- Simulation Controls -->
+    <div class="simulation-controls">
+        <h3 class="font-semibold mb-2">Điều khiển mô phỏng</h3>
+        <button class="btn btn-primary" onclick="startAttackSimulation()"><i class="fas fa-play mr-2"></i>Bắt đầu tấn công</button>
+        <button class="btn btn-danger" onclick="showRansomwareAttack()"><i class="fas fa-virus mr-2"></i>Ransomware</button>
+        <button class="btn btn-success" onclick="resetSimulation()"><i class="fas fa-undo mr-2"></i>Đặt lại</button>
+    </div>
+
+    <!-- Main Diagram Container -->
+    <div class="relative w-full max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden" id="diagram-container" style="height: 800px;">
+        
+        <!-- Background Zones -->
+        <div class="absolute inset-0">
+            <div class="absolute top-0 left-0 w-full h-32 bg-red-50 border-b border-red-200"><div class="absolute top-4 left-8 text-red-600 font-semibold text-sm opacity-70">🌐 VÙNG BÊN NGOÀI (EXTERNAL)</div></div>
+            <div class="absolute top-32 left-0 w-full h-32 bg-orange-50 border-b border-orange-200"><div class="absolute top-4 left-8 text-orange-600 font-semibold text-sm opacity-70">🛡️ VÙNG DMZ</div></div>
+            <div class="absolute top-64 left-0 w-full h-full bg-green-50"><div class="absolute top-4 left-8 text-green-600 font-semibold text-sm opacity-70">🏢 VÙNG NỘI BỘ (INTERNAL)</div></div>
+        </div>
+
+        <!-- External Threats Layer -->
+        <div id="internet" class="icon-container" style="top: 60px; left: 15%;" data-tooltip="Mạng Internet - Nguồn gốc của các mối đe dọa bên ngoài"><div class="icon-box"><i class="fas fa-globe text-blue-500"></i><div class="label">Internet</div><div class="sub-label">Mối đe dọa</div></div></div>
+        <div id="hacker" class="icon-container" style="top: 60px; left: 50%; transform: translateX(-50%);" data-tooltip="Tin tặc - Thực hiện các cuộc tấn công có chủ đích"><div class="icon-box"><i class="fas fa-user-secret text-red-500"></i><div class="label">Tin tặc</div><div class="sub-label">Tấn công có chủ đích</div></div></div>
+        <div id="malware-source" class="icon-container" style="top: 60px; left: 85%; transform: translateX(-100%);" data-tooltip="Nguồn phần mềm độc hại - Botnet và C&C servers"><div class="icon-box"><i class="fas fa-virus text-red-600"></i><div class="label">Malware</div><div class="sub-label">Botnet & C&C</div></div></div>
+
+        <!-- DMZ Layer -->
+        <div id="firewall" class="icon-container" style="top: 190px; left: 30%;" data-tooltip="Tường lửa - Hàng phòng thủ đầu tiên của mạng"><div class="icon-box"><i class="fas fa-shield-alt text-orange-500"></i><div class="label">Tường lửa</div><div class="sub-label">Bảo vệ vành đai</div></div></div>
+        <div id="web-server" class="icon-container" style="top: 190px; left: 70%;" data-tooltip="Web Server - Máy chủ web công khai, mục tiêu ban đầu"><div class="icon-box"><i class="fas fa-globe-americas text-blue-600"></i><div class="label">Web Server</div><div class="sub-label">Dịch vụ công khai</div></div></div>
+
+        <!-- Internal Network Layer -->
+        <div id="switch" class="icon-container" style="top: 350px; left: 50%; transform: translateX(-50%);" data-tooltip="Switch mạng - Trung tâm kết nối nội bộ"><div class="icon-box"><i class="fas fa-network-wired text-gray-600"></i><div class="label">Network Switch</div><div class="sub-label">Trung tâm mạng</div></div></div>
+        <div id="server" class="icon-container" style="top: 480px; left: 20%;" data-tooltip="Máy chủ - Lưu trữ dữ liệu quan trọng của công ty"><div class="icon-box"><i class="fas fa-server text-green-600"></i><div class="label">Máy chủ</div><div class="sub-label">Dữ liệu công ty</div></div></div>
+        <div id="database" class="icon-container" style="top: 480px; left: 40%;" data-tooltip="Cơ sở dữ liệu - Chứa thông tin khách hàng và tài chính"><div class="icon-box"><i class="fas fa-database text-purple-600"></i><div class="label">Cơ sở dữ liệu</div><div class="sub-label">Thông tin nhạy cảm</div></div></div>
+        <div id="email" class="icon-container" style="top: 480px; left: 60%;" data-tooltip="Máy chủ email - Vector tấn công phishing phổ biến"><div class="icon-box"><i class="fas fa-envelope text-yellow-600"></i><div class="label">Email Server</div><div class="sub-label">Mục tiêu Phishing</div></div></div>
+
+        <!-- End User Layer -->
+        <div id="workstation" class="icon-container" style="top: 650px; left: 20%;" data-tooltip="Máy tính nhân viên - Điểm vào phổ biến cho malware"><div class="icon-box"><i class="fas fa-desktop text-gray-700"></i><div class="label">Máy tính NV</div><div class="sub-label">Điểm yếu con người</div></div></div>
+        <div id="laptop" class="icon-container" style="top: 650px; left: 40%;" data-tooltip="Laptop - Thiết bị di động của nhân viên"><div class="icon-box"><i class="fas fa-laptop text-blue-700"></i><div class="label">Laptop</div><div class="sub-label">Làm việc từ xa</div></div></div>
+        <div id="mobile" class="icon-container" style="top: 650px; left: 60%;" data-tooltip="Thiết bị di động - BYOD có thể tạo ra lỗ hổng bảo mật"><div class="icon-box"><i class="fas fa-mobile-alt text-indigo-600"></i><div class="label">Thiết bị di động</div><div class="sub-label">Rủi ro BYOD</div></div></div>
+        <div id="iot" class="icon-container" style="top: 650px; left: 80%;" data-tooltip="Thiết bị IoT - Camera, máy in và các thiết bị thông minh"><div class="icon-box"><i class="fas fa-video text-teal-600"></i><div class="label">Thiết bị IoT</div><div class="sub-label">Bảo mật yếu</div></div></div>
+
+        <!-- SVG for network connections and attack lines -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 10;">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+                </marker>
+            </defs>
+        </svg>
+
+        <!-- Tooltip -->
+        <div class="tooltip" id="tooltip"></div>
+    </div>
+
+    <!-- Information Panel -->
+    <div class="info-panel">
+        <div class="legend-item"><div class="w-4 h-1 bg-red-500" style="background: repeating-linear-gradient(to right, #ef4444 0px, #ef4444 8px, transparent 8px, transparent 12px);"></div><span>Đường tấn công</span></div>
+        <div class="legend-item"><i class="fas fa-exclamation-triangle text-yellow-500"></i><span>Cảnh báo bảo mật</span></div>
+        <div class="legend-item"><i class="fas fa-virus text-red-500"></i><span>Hệ thống bị nhiễm</span></div>
+        <div class="legend-item"><span class="text-sm opacity-80">Nhấp vào các thành phần để xem chi tiết</span></div>
+    </div>
+
+    <script>
+        let attackInProgress = false;
+        let compromisedSystems = new Set();
+
+        const tooltip = document.getElementById('tooltip');
+        const iconContainers = document.querySelectorAll('.icon-container');
+
+        iconContainers.forEach(container => {
+            container.addEventListener('mouseenter', (e) => {
+                tooltip.textContent = container.getAttribute('data-tooltip');
+                tooltip.style.opacity = '1';
+            });
+            container.addEventListener('mousemove', (e) => {
+                tooltip.style.left = e.pageX + 15 + 'px';
+                tooltip.style.top = e.pageY + 15 + 'px';
+            });
+            container.addEventListener('mouseleave', () => { tooltip.style.opacity = '0'; });
+            container.addEventListener('click', () => { showSystemDetails(container.querySelector('.icon-box').id); });
+        });
+
+        function showSystemDetails(systemId) {
+            const systemInfo = {
+                internet: "Nguồn gốc của 90% các cuộc tấn công mạng, bao gồm malware, phishing, và các mối đe dọa APT.",
+                hacker: "Kẻ tấn công có chủ đích, thường sử dụng social engineering và kỹ thuật tiên tiến.",
+                'malware-source': "Botnet và Command & Control servers điều khiển các cuộc tấn công quy mô lớn.",
+                firewall: "Hàng phòng thủ đầu tiên, nhưng có thể bị vượt qua bằng các kỹ thuật tinh vi hoặc cấu hình sai.",
+                'web-server': "Máy chủ web công khai trong DMZ, thường là mục tiêu tấn công đầu tiên để xâm nhập vào mạng nội bộ.",
+                switch: "Trung tâm kết nối mạng nội bộ. Nếu bị chiếm quyền, kẻ tấn công có thể di chuyển ngang (lateral movement).",
+                server: "Chứa dữ liệu quan trọng và ứng dụng kinh doanh. Mục tiêu chính của ransomware.",
+                database: "Lưu trữ thông tin khách hàng, tài chính và bí mật thương mại có giá trị cao.",
+                email: "Máy chủ email là vector tấn công phishing phổ biến và có thể bị chiếm quyền để gửi thư lừa đảo.",
+                workstation: "Điểm vào phổ biến nhất qua email phishing và USB nhiễm độc do yếu tố con người.",
+                laptop: "Thiết bị di động của nhân viên, có thể bị tấn công khi làm việc từ xa trên các mạng không an toàn.",
+                mobile: "Thiết bị cá nhân (BYOD) có thể tạo ra lỗ hổng bảo mật nếu không được quản lý chặt chẽ.",
+                iot: "Camera, máy in và các thiết bị thông minh thường có bảo mật yếu, dễ bị chiếm quyền."
+            };
+            if (systemInfo[systemId]) {
+                alert(systemInfo[systemId]);
+            }
+        }
+
+        function drawAttackLine(fromId, toId, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const svg = document.querySelector('svg');
+                    const fromEl = document.getElementById(fromId);
+                    const toEl = document.getElementById(toId);
+                    if (!fromEl || !toEl) return resolve();
+
+                    const containerRect = document.getElementById('diagram-container').getBoundingClientRect();
+                    const fromRect = fromEl.getBoundingClientRect();
+                    const toRect = toEl.getBoundingClientRect();
+                    
+                    const fromX = fromRect.left + fromRect.width / 2 - containerRect.left;
+                    const fromY = fromRect.top + fromRect.height / 2 - containerRect.top;
+                    const toX = toRect.left + toRect.width / 2 - containerRect.left;
+                    const toY = toRect.top + toRect.height / 2 - containerRect.top;
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', fromX);
+                    line.setAttribute('y1', fromY);
+                    line.setAttribute('x2', toX);
+                    line.setAttribute('y2', toY);
+                    line.setAttribute('class', 'attack-line');
+                    svg.appendChild(line);
+
+                    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    dot.setAttribute('cx', fromX);
+                    dot.setAttribute('cy', fromY);
+                    dot.setAttribute('r', '6');
+                    dot.setAttribute('fill', '#dc2626');
+                    dot.setAttribute('stroke', 'white');
+                    dot.setAttribute('stroke-width', '2');
+                    svg.appendChild(dot);
+
+                    dot.animate([
+                        { cx: fromX, cy: fromY, easing: 'ease-in' },
+                        { cx: toX, cy: toY, easing: 'ease-out' }
+                    ], {
+                        duration: 1000,
+                    }).onfinish = () => {
+                        dot.remove();
+                        resolve();
+                    };
+                }, delay);
+            });
+        }
+
+        function compromiseSystem(systemId) {
+            const system = document.getElementById(systemId);
+            if (system) {
+                system.classList.add('compromised');
+                if (!system.querySelector('.warning-icon')) {
+                    const warning = document.createElement('i');
+                    warning.className = 'fas fa-virus warning-icon';
+                    warning.style.color = '#ef4444';
+                    system.appendChild(warning);
+                }
+                compromisedSystems.add(systemId);
+            }
+        }
+
+        async function startAttackSimulation() {
+            if (attackInProgress) return;
+            resetSimulation();
+            attackInProgress = true;
+
+            // Phase 1: Initial Access (Phishing)
+            await drawAttackLine('malware-source', 'email', 200);
+            compromiseSystem('email');
+
+            // Phase 2: Execution
+            await drawAttackLine('email', 'workstation', 1200);
+            compromiseSystem('workstation');
+            
+            // Phase 3: Lateral Movement
+            await drawAttackLine('workstation', 'switch', 1200);
+            compromiseSystem('switch');
+            await drawAttackLine('switch', 'server', 1200);
+            compromiseSystem('server');
+            
+            // Phase 4: Action on Objectives (Data Theft)
+            await drawAttackLine('server', 'database', 1200);
+            compromiseSystem('database');
+            
+            // Phase 5: Data Exfiltration
+            await drawAttackLine('database', 'hacker', 1200);
+            compromiseSystem('hacker');
+            
+            // Phase 6: Persistence
+            await drawAttackLine('server', 'iot', 1200);
+            compromiseSystem('iot');
+            
+            setTimeout(() => {
+                attackInProgress = false;
+                alert('🚨 MÔ PHỎNG TẤN CÔNG HOÀN TẤT!\n\nCác hệ thống đã bị xâm nhập. Nhấp vào nút "Ransomware" để xem tác động cuối cùng.');
+            }, 500);
+        }
+
+        function showRansomwareAttack() {
+            if (compromisedSystems.size === 0) {
+                alert("Hãy bắt đầu cuộc tấn công trước khi triển khai ransomware!");
+                return;
+            }
+            compromisedSystems.forEach(systemId => {
+                if (systemId === 'hacker' || systemId === 'malware-source') return;
+                const system = document.getElementById(systemId);
+                if (system && !system.querySelector('.ransomware-icon')) {
+                    const ransomware = document.createElement('i');
+                    ransomware.className = 'fas fa-lock ransomware-icon';
+                    system.appendChild(ransomware);
+                }
+            });
+            setTimeout(() => {
+                alert('🔒 TẤN CÔNG RANSOMWARE!\n\nTất cả dữ liệu trên các hệ thống bị nhiễm đã bị mã hóa! Hoạt động kinh doanh bị đình trệ.');
+            }, 500);
+        }
+
+        function resetSimulation() {
+            attackInProgress = false;
+            compromisedSystems.clear();
+            const svg = document.querySelector('svg');
+            while (svg.lastChild && svg.lastChild.nodeName.toLowerCase() !== 'defs') {
+                svg.removeChild(svg.lastChild);
+            }
+            document.querySelectorAll('.warning-icon, .ransomware-icon').forEach(icon => icon.remove());
+            document.querySelectorAll('.icon-box').forEach(box => box.classList.remove('compromised'));
+        }
+    </script>
+
+</body>
+</html>
